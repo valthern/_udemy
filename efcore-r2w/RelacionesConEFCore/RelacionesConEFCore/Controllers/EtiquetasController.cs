@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using RelacionesConEFCore.Data;
 using RelacionesConEFCore.Models.Entities;
 
@@ -26,7 +27,6 @@ public class EtiquetasController : Controller
 
         return View(etiquetas);
     }
-
 
     public async Task<IActionResult> Detalle(int? id)
     {
@@ -119,31 +119,75 @@ public class EtiquetasController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    public IActionResult CrearMultiple()
-    {
-        return View();
-    }
+    public IActionResult CrearMultiple() => View();
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CrearMultiple(List<string> nombresEtiquetas)
+    public async Task<IActionResult> CrearMultiple(string nombresEtiquetas)
     {
-        if(nombresEtiquetas is not null||!nombresEtiquetas.Any())
+        if (nombresEtiquetas is null || !nombresEtiquetas.Any())
         {
             ModelState.AddModelError("", "Debes ingresar al menos una etiqueta.");
             return View();
         }
 
-        var nuevasEtiquetas = nombresEtiquetas
+        var etiquetasSeparadas = nombresEtiquetas
+            .Split("\r\n", StringSplitOptions.RemoveEmptyEntries)
+            .Select(e => e.Trim())
             .Where(e => !string.IsNullOrWhiteSpace(e))
-            .Select(e => new Etiqueta { Nombre = e.Trim() })
+            // Para que no se repitan las mismas etiquetas.
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var nuevasEtiquetas = etiquetasSeparadas
+            .Select(n => new Etiqueta { Nombre = n })
             .ToList();
 
         context.Etiquetas.AddRange(nuevasEtiquetas);
         await context.SaveChangesAsync();
 
         Mensaje = $"{nuevasEtiquetas.Count} etiquetas fueron agregadas correctamente.";
+        return RedirectToAction(nameof(Index));
+    }
 
+    public async Task<IActionResult> BorrarMultiple()
+    {
+        var etiquetas = await context.Etiquetas
+            .Include(e => e.Articulos)
+            .ToListAsync();
+
+        return View(etiquetas);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> BorrarMultiple(int[] idsSeleccionados)
+    {
+        if (idsSeleccionados is null || !idsSeleccionados.Any())
+        {
+            ModelState.AddModelError("", "Debes seleccionar al menos una etiqueta.");
+            return View();
+        }
+
+        var etiquetasAEliminar = await context.Etiquetas
+            .Where(e => idsSeleccionados.Contains(e.Id))
+            .ToListAsync();
+
+        context.Etiquetas.RemoveRange(etiquetasAEliminar);
+        await context.SaveChangesAsync();
+
+        Mensaje = $"{etiquetasAEliminar.Count} etiquetas fueron eliminadas correctamente.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> BorrarEtiquetasNull()
+    {
+        // Eliminación directa desde SQL
+        var filasEliminadas = await context.Etiquetas
+            .Where(e => e.Nombre.IsNullOrEmpty())
+            .ExecuteDeleteAsync();
+
+        ViewBag.Resultado = $"{filasEliminadas} etiquetas fueron eliminadas.";
         return View();
     }
 }

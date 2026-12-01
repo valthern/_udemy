@@ -188,4 +188,17 @@ public class ComentariosController : Controller
 
         return View(datos);
     }
+
+    public async Task<IActionResult> AprobarComentarios()
+    {
+        var filasActualizadas = await context.Comentarios
+            .Where(c => !c.Aprobado)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(c => c.Aprobado, true)
+                .SetProperty(c => c.Texto, c => c.Texto + " (Aprobado automáticamente)")
+            );
+
+        ViewBag.Resultado = $"{filasActualizadas} comentarios fueron actualizados correctamente";
+        return View();
+    }
 }

@@ -1,0 +1,40 @@
+﻿@model IEnumerable<RelacionesConEFCore.Models.Entities.Etiqueta>
+@{
+    ViewBag.Title = "Listado de Etiquetas";
+}
+
+<h1 class="mb-4">@ViewBag.Title</h1>
+
+@if (TempData["Mensaje"] is not null)
+{
+    <div class="alert alert-success">@TempData["Mensaje"]</div>
+}
+
+<form asp-action="BorrarMultiple" method="post">
+
+    <table class="table table-striped table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th></th>
+                <th>ID</th>
+                <th>Nombre</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var etiqueta in Model)
+            {
+                <tr>
+                    <td>
+                        <input type="checkbox" name="idsSeleccionados" value="@etiqueta.Id" />
+                    </td>
+                    <td>@etiqueta.Id</td>
+                    <td>@etiqueta.Nombre</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-danger">Eliminar seleccionadas</button>
+    <a asp-action="CrearMultiple" class="btn btn-success">Agregar múltiples</a>
+
+</form>

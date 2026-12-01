@@ -416,4 +416,26 @@ public class ArticulosController : Controller
 
         return View(datos);
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CrearConTransaccion()
+    {
+        using var transaction = await context.Database.BeginTransactionAsync();
+
+        try
+        {
+            var articulo = new Articulo
+            {
+                Titulo ="Novedades en EF Core 10",
+                Contenido="En esta publicación analizamos las nuevas características...",
+
+            };
+        }
+        catch (Exception)
+        {
+
+            throw;
+        }
+    }
 }
