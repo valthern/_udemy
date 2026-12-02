@@ -115,4 +115,22 @@ public class UsuariosController : Controller
 
         return RedirectToAction(nameof(Index));
     }
+
+    // Carga explícita (Explicit Loading)
+    public async Task<IActionResult> CargaPefilUsuario(int id)
+    {
+        var usuario = await context.Usuarios.FirstOrDefaultAsync(u => u.Id == id);
+
+        if (usuario is null) return NotFound();
+
+        if (usuario is not null)
+        {
+            await context.Entry(usuario)
+                // Para relaciones 1 a 1, se utiliza Reference
+                .Reference(u => u.Perfil)
+                .LoadAsync();
+        }
+
+        return View(usuario);
+    }
 }

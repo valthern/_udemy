@@ -23,4 +23,8 @@ public class Articulo
     public List<Etiqueta> Etiquetas { get; set; }
 
     public List<Comentario> Comentarios { get; set; }
+
+    // Nueva propiedad para control de concurrencia.
+    [Timestamp]
+    public byte[]? RowVersion { get; set; }
 }

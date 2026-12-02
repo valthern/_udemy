@@ -1,0 +1,30 @@
+﻿@model RelacionesConEFCore.Models.Entities.Articulo
+@{
+    ViewBag.Title = "Comentarios del Artículo";
+}
+
+<h1 class="mb-4">@ViewBag.Title: @Model.Titulo</h1>
+
+<hr />
+
+@if(Model.Comentarios.Any())
+{
+    <ul class="list-group">
+        @foreach (var comentario in Model.Comentarios)
+        {
+            <li class="list-group-item">
+                <strong>@comentario.Usuario?.Nombre:</strong> @comentario.Texto
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p class="text-muted">Este artículo no tiene comentarios.</p>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

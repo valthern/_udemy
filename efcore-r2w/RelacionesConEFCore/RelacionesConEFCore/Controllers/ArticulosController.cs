@@ -425,17 +425,148 @@ public class ArticulosController : Controller
 
         try
         {
+            // Crear un nuevo artículo
             var articulo = new Articulo
             {
-                Titulo ="Novedades en EF Core 10",
-                Contenido="En esta publicación analizamos las nuevas características...",
-
+                Titulo = "Novedades en EF Core 10",
+                Contenido = "En esta publicación analizamos las nuevas características...",
+                CategoriaId = 5
             };
-        }
-        catch (Exception)
-        {
 
-            throw;
+            context.Articulos.Add(articulo);
+            await context.SaveChangesAsync();
+
+            // Crear la etiqueta
+            var etiquta = new Etiqueta { Nombre = "EF Core 10" };
+            context.Etiquetas.Add(etiquta);
+            await context.SaveChangesAsync();
+
+            // Crear el comentario asociado
+            var comentario = new Comentario
+            {
+                Texto = "Excelente artículo sobre EF Core 10!",
+                ArticuloId = articulo.Id,
+                UsuarioId = 8,
+                Aprobado = true
+            };
+
+            context.Comentarios.Add(comentario);
+            await context.SaveChangesAsync();
+
+            // Confirmar la transacción
+            await transaction.CommitAsync();
+
+            TempData["Mensaje"] = "Artículo, etiqueta y comentario creados exitosamente.";
+            //return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "Articulos");
         }
+        catch (Exception ex)
+        {
+            // Si algo falla, revertir la transacción
+            await transaction.RollbackAsync();
+            TempData["Error"] = $"Error en la transacción: {ex.Message}.";
+            //return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "Articulos");
+        }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditarConcurrencia(int? id)
+    {
+        if (id is null) return NotFound();
+
+        var articulo = await context.Articulos
+            .Include(a => a.Etiquetas) //N:N
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (articulo is null) return NotFound();
+
+        ViewBag.Categorias = context.Categorias.ToList();
+        ViewBag.Etiquetas = context.Etiquetas.ToList();
+
+        return View(articulo);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditarConcurrencia(int id, [Bind("Id,Titulo,Contenido,CategoriaId,RowVersion")] Articulo articulo, int[] etiquetasSeleccionadas)
+    {
+        if (id != articulo.Id) return NotFound();
+
+        if (!ModelState.IsValid) return View(articulo);
+
+        try
+        {
+            context.Update(articulo);
+            await context.SaveChangesAsync(); // EF verifica la versión
+            TempData["Mensaje"] = "Artículo actualizado correctamente.";
+            return RedirectToAction(nameof(Index));
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            var entry = ex.Entries.Single();
+            var clientValues = (Articulo)entry.Entity;
+
+            // Recuperamos los valores actuales de la BD
+            var databaseEntry = await entry.GetDatabaseValuesAsync();
+            if (databaseEntry == null)
+            {
+                ModelState.AddModelError("", "El artículo fue eliminado por otro usuario.");
+            }
+            else
+            {
+                var dbValues = (Articulo)databaseEntry.ToObject();
+
+                ModelState.AddModelError("", "El registro fue modificado por otro usuario después de que comenzaste a editarlo.");
+                ModelState.AddModelError("", $"Título actual en BD: {dbValues.Titulo}");
+                ModelState.AddModelError("", $"Contenido actual en BD: {dbValues.Contenido}");
+
+                // Actualizamos la RowVersion del cliente para permitir un reintento
+                articulo.RowVersion = dbValues.RowVersion;
+            }
+            return View(articulo);
+        }
+    }
+
+    // Carga Explícita (Explicit Loading)
+    [HttpGet]
+    public async Task<IActionResult> DetallesExplicit(int id)
+    {
+        // Primero cargamos sólo el artículo
+        var articulo = await context.Articulos
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (articulo is null) return NotFound();
+
+        // Cargamos los comentarios explícitamente, para el caso en que, sólo si son requeridos,
+        // se cargan después, evitando así la carga innecesaria de datos.
+        await context.Entry(articulo)
+            // Para relaciones 1 a muchos, se utiliza Collection
+            .Collection(a => a.Comentarios)
+            .LoadAsync();
+
+        return View(articulo);
+    }
+
+    // Carga Explícita (Explicit Loading)
+    [HttpGet]
+    public async Task<IActionResult> VerComentarios(int id)
+    {
+        // Primero cargamos sólo el artículo
+        var articulo = await context.Articulos
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (articulo is null) return NotFound();
+
+        // Cargamos los comentarios explícitamente, para el caso en que, sólo si son requeridos,
+        // se cargan después, evitando así la carga innecesaria de datos.
+        await context.Entry(articulo)
+            // Para relaciones 1 a muchos, se utiliza Collection
+            .Collection(a => a.Comentarios)
+            .Query()
+            .OrderByDescending(c => c.Id)
+            .LoadAsync();
+
+        return View(articulo);
     }
 }
