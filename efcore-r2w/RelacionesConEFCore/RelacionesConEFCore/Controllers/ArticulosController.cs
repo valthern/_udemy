@@ -14,13 +14,26 @@ public class ArticulosController : Controller
 
     public ArticulosController(ApplicationDbContext context) => this.context = context;
 
-    // Carga Diligente (Eager Loading con Include y ThenInclude)
+    // Carga Diligente (Eager Loading con Include y ThenInclude). Carga datos relacionados en una sola consulta
+    // desde la base de datos (o la fuente subyacente de los mismos).
     public async Task<IActionResult> Index()
     {
         var articulos = await context.Articulos
             .Include(a => a.Categoria) // Relación 1:N
             .Include(a => a.Etiquetas) // Relación N:N
             .Include(a => a.Comentarios) // Relación 1:N
+            .ToListAsync();
+
+        return View(articulos);
+    }
+
+    public async Task<IActionResult> IndexEagerLoading()
+    {
+        var articulos = await context.Articulos
+            .Include(a => a.Categoria) // Relación 1:N
+            .Include(a => a.Comentarios) // Relación 1:N
+                .ThenInclude(c => c.Usuario) // Relación 1:N
+            .OrderByDescending(a => a.Id)
             .ToListAsync();
 
         return View(articulos);
@@ -567,6 +580,19 @@ public class ArticulosController : Controller
             .OrderByDescending(c => c.Id)
             .LoadAsync();
 
+        return View(articulo);
+    }
+
+    // Carga Perezosa (Lazy Loading con Include y ThenInclude).
+    public async Task<IActionResult> DetallesLazy(int id)
+    {
+        // Carga un sólo artículo.
+        var articulo = await context.Articulos
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if(articulo is null) return NotFound();
+
+        // No se usa Include ni ThenInclude, ya que la carga de los datos relacionados se realiza de manera perezosa (Lazy Loading)
         return View(articulo);
     }
 }

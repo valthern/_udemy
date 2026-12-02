@@ -19,5 +19,5 @@ public class PerfilUsuario
     [MaxLength(300)]
     public string FotoUrl { get; set; }
 
-    public Usuario Usuario { get; set; }
+    public virtual Usuario Usuario { get; set; }
 }

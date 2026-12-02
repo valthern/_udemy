@@ -1,0 +1,46 @@
+﻿@model IEnumerable<RelacionesConEFCore.Models.Entities.Articulo>
+
+@{
+    ViewBag.Title = "Listado de Artículos";
+}
+
+<h1>@(ViewBag.Title + " (con Carga Diligente)")</h1>
+
+<hr />
+
+<table class="table table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Título</th>
+            <th>Categoría</th>
+            <th>Comentarios</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td>@a.Titulo</td>
+                <td>@a.Categoria?.Nombre</td>
+                <td>
+                    @if (a.Comentarios.Any())
+                    {
+                        <ul class="list-unstyled">
+                            @foreach (var comentario in a.Comentarios)
+                            {
+                                <li>
+                                    <strong>@comentario.Usuario?.Nombre:</strong>
+                                    @comentario.Texto
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <em class="text-muted">Sin comentarios</em>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

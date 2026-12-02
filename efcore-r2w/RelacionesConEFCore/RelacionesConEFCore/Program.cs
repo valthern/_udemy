@@ -10,7 +10,10 @@ builder.Services.AddControllersWithViews();
 // Add DataBase Context
 var connStrName = "csZ1TowerG1i";
 var connStr = builder.Configuration.GetConnectionString(connStrName);
-builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connStr));
+//builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connStr));
+builder.Services
+    .AddDbContext<ApplicationDbContext>(options => 
+    options.UseSqlServer(connStr).UseLazyLoadingProxies());
 
 var app = builder.Build();
 

@@ -14,6 +14,8 @@
     <a asp-action="RecienteSQL" class="btn btn-secondary">Artículos Recientes (FromSqlRaw)</a>
     <a asp-action="ConComentarios" class="btn btn-secondary">Artículos con comentarios (LEFT JOIN)</a>
     <a asp-action="UsuariosConComentarios" class="btn btn-secondary">Usuarios con comentarios (RIGHT JOIN simulado)</a>
+    <a asp-action="IndexEagerLoading" class="btn btn-secondary">Index (Carga Diligente)</a>
+
     <form asp-action="CrearConTransaccion" method="post" class="mt-3">
         <button type="submit" class="btn btn-warning">Crear Artículo con Transacción</button>
     </form>
@@ -63,6 +65,8 @@
                     <a asp-action="EditarConcurrencia" asp-route-id="@articulo.Id" class="btn btn-sm btn-warning m-1">Practica Concurrencia</a>
                     <a asp-action="Detalle" asp-route-id="@articulo.Id" class="btn btn-sm btn-info m-1">Detalles</a>
                     <a asp-action="Borrar" asp-route-id="@articulo.Id" class="btn btn-sm btn-danger m-1">Eliminar</a>
+                    <a asp-action="VerComentarios" asp-route-id="@articulo.Id" class="btn btn-sm btn-warning m-1">Ver Comentarios</a>
+                    <a asp-action="DetallesLazy" asp-route-id="@articulo.Id" class="btn btn-sm btn-secondary m-1">Artículo Detalles Lazy Loading</a>
                 </td>
             </tr>
         }

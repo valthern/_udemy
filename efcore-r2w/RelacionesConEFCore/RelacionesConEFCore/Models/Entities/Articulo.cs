@@ -18,11 +18,11 @@ public class Articulo
     //[ForeignKey(nameof(Categoria))] // Se refeiere a la navegación
     public int CategoriaId { get; set; }
 
-    public Categoria Categoria { get; set; }
+    public virtual Categoria Categoria { get; set; }
 
-    public List<Etiqueta> Etiquetas { get; set; }
+    public virtual List<Etiqueta> Etiquetas { get; set; }
 
-    public List<Comentario> Comentarios { get; set; }
+    public virtual List<Comentario> Comentarios { get; set; }
 
     // Nueva propiedad para control de concurrencia.
     [Timestamp]

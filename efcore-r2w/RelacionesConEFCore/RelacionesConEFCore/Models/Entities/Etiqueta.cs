@@ -11,5 +11,5 @@ public class Etiqueta
     [Required(ErrorMessage ="El campo {0} es obligatorio"), MaxLength(50)]
     public required string Nombre { get; set; }
 
-    public List<Articulo> Articulos { get; set; }
+    public virtual List<Articulo> Articulos { get; set; }
 }

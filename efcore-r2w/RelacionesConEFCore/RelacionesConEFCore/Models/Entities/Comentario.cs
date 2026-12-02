@@ -21,8 +21,8 @@ public class Comentario
 
     public int ArticuloId { get; set; }
 
-    public Usuario Usuario { get; set; }
+    public virtual Usuario Usuario { get; set; }
 
-    public Articulo Articulo { get; set; }
+    public virtual Articulo Articulo { get; set; }
 }
 
