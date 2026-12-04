@@ -62,6 +62,26 @@ namespace FluentAPI_EFCore10.Migrations
                         .HasColumnType("int")
                         .HasDefaultValue(1);
 
+                    b.Property<DateTime>("FechaCreacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.Property<int>("NumeroInscripciones")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("int")
+                        .HasComputedColumnSql("(SELECT COUNT(*) FROM Academico.Inscripciones i WHERE i.CursoId = Id)", true);
+
+                    b.Property<decimal>("Precio")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(10, 2)")
+                        .HasDefaultValue(0m);
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<string>("Titulo")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -100,6 +120,37 @@ namespace FluentAPI_EFCore10.Migrations
                     b.ToTable("Estudiantes", "Academico");
                 });
 
+            modelBuilder.Entity("FluentAPI_EFCore10.Models.Entities.Inscripcion", b =>
+                {
+                    b.Property<int>("EstudianteId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CursoId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Calificacion")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Activo");
+
+                    b.Property<DateTime>("FechaInscripcion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.HasKey("EstudianteId", "CursoId");
+
+                    b.HasIndex("CursoId");
+
+                    b.ToTable("Inscripciones", "Academico");
+                });
+
             modelBuilder.Entity("FluentAPI_EFCore10.Models.Entities.PerfilAcademico", b =>
                 {
                     b.Property<int>("Id")
@@ -136,6 +187,25 @@ namespace FluentAPI_EFCore10.Migrations
                     b.Navigation("Curso");
                 });
 
+            modelBuilder.Entity("FluentAPI_EFCore10.Models.Entities.Inscripcion", b =>
+                {
+                    b.HasOne("FluentAPI_EFCore10.Models.Entities.Curso", "Curso")
+                        .WithMany("Inscripciones")
+                        .HasForeignKey("CursoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FluentAPI_EFCore10.Models.Entities.Estudiante", "Estudiante")
+                        .WithMany("Inscripciones")
+                        .HasForeignKey("EstudianteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Curso");
+
+                    b.Navigation("Estudiante");
+                });
+
             modelBuilder.Entity("FluentAPI_EFCore10.Models.Entities.PerfilAcademico", b =>
                 {
                     b.HasOne("FluentAPI_EFCore10.Models.Entities.Estudiante", "Estudiante")
@@ -150,10 +220,14 @@ namespace FluentAPI_EFCore10.Migrations
             modelBuilder.Entity("FluentAPI_EFCore10.Models.Entities.Curso", b =>
                 {
                     b.Navigation("Clases");
+
+                    b.Navigation("Inscripciones");
                 });
 
             modelBuilder.Entity("FluentAPI_EFCore10.Models.Entities.Estudiante", b =>
                 {
+                    b.Navigation("Inscripciones");
+
                     b.Navigation("PerfilAcademico");
                 });
 #pragma warning restore 612, 618

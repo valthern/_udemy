@@ -6,6 +6,14 @@ public class Curso
     public string Titulo { get; set; }
     public string Descripcion { get; set; }
     public int DuracionHoras { get; set; }
+    public decimal Precio { get; set; }
+    public DateTime FechaCreacion { get; set; }
+    public int NumeroInscripciones { get; set; }
+    // Para control de concurrencia
+    public byte[] RowVersion { get; set; }
     public List<Clase> Clases { get; set; }
+    // Propiedad de navegación para la relación muchos a muchos con Curso
+    // (Para uso en configuración automática).
+    //public List<Estudiante> Estudiantes { get; set; }
+    public List<Inscripcion> Inscripciones { get; set; }
 }
-

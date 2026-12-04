@@ -7,6 +7,8 @@ public class Estudiante
     public string Email { get; set; }
     public DateTime FechaRegistro { get; set; }
     public PerfilAcademico PerfilAcademico { get; set; }
-    public List<Curso> Cursos { get; set; }
+    // Propiedad de navegación para la relación muchos a muchos con Curso
+    // (Para uso en configuración automática)
+    //public List<Curso> Cursos { get; set; }
+    public List<Inscripcion> Inscripciones { get; set; }
 }
-

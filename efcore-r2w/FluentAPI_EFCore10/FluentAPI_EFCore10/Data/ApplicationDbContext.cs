@@ -11,6 +11,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Curso> Cursos { get; set; }
     public DbSet<PerfilAcademico> PerfilesAcademicos { get; set; }
     public DbSet<Clase> Clases { get; set; }
+    public DbSet<Inscripcion> Inscripciones { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -49,6 +50,21 @@ public class ApplicationDbContext : DbContext
 
             entity.Property(c => c.DuracionHoras)
             .HasDefaultValue(1);
+
+            entity.Property(c => c.Precio)
+            .HasColumnType("decimal(10, 2)")
+            .HasDefaultValue(0);
+
+            entity.Property(c => c.FechaCreacion)
+            .HasDefaultValueSql("GETDATE()");
+
+            entity.Property(c => c.NumeroInscripciones)
+            .HasComputedColumnSql("(SELECT COUNT(*) FROM Academico.Inscripciones i WHERE i.CursoId = Id)", stored: true);
+
+            // Token de concurrencia.
+            entity.Property(c=> c.RowVersion)
+            .IsRowVersion()
+            .IsConcurrencyToken();
         });
 
         modelBuilder.Entity<PerfilAcademico>(entity =>
@@ -70,7 +86,7 @@ public class ApplicationDbContext : DbContext
             .OnDelete(DeleteBehavior.Cascade);
         });
 
-        modelBuilder.Entity<Clase>(entity=>
+        modelBuilder.Entity<Clase>(entity =>
         {
             entity.ToTable("Clases", "Academico");
 
@@ -80,6 +96,43 @@ public class ApplicationDbContext : DbContext
             .WithMany(curso => curso.Clases)
             .HasForeignKey(c => c.CursoId)
             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Configuración de la relación muchos a muchos entre Estudiante y Curso
+        // (Forma automática)
+        //modelBuilder.Entity<Estudiante>()
+        //    .HasMany(e=>e.Cursos)
+        //    .WithMany(c=>c.Estudiantes)
+        //    .UsingEntity(j=>j.ToTable("Inscripciones", "Academico"));
+
+        // Configuración de la relación muchos a muchos entre Estudiante y Curso
+        // (Forma manual)
+        modelBuilder.Entity<Inscripcion>(entity =>
+        {
+            entity.ToTable("Inscripciones", "Academico");
+
+            entity.HasKey(i => new { i.EstudianteId, i.CursoId });
+
+            entity.HasOne(i => i.Estudiante)
+            .WithMany(e => e.Inscripciones)
+            .HasForeignKey(i => i.EstudianteId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(i => i.Curso)
+            .WithMany(c => c.Inscripciones)
+            .HasForeignKey(i => i.CursoId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(i => i.FechaInscripcion)
+            .HasDefaultValueSql("GETDATE()");
+
+            entity.Property(i => i.Estado)
+            .IsRequired()
+            .HasMaxLength(20)
+            .HasDefaultValue("Activo");
+
+            entity.Property(i => i.Calificacion)
+            .HasPrecision(5, 2);
         });
     }
 }
