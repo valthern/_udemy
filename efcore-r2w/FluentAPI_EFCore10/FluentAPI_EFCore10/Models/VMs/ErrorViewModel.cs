@@ -1,4 +1,4 @@
-namespace FluentAPI_EFCore10.Models
+namespace FluentAPI_EFCore10.Models.VMs
 {
     public class ErrorViewModel
     {

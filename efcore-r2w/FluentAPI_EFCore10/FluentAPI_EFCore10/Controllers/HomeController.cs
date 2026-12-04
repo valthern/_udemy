@@ -1,4 +1,4 @@
-using FluentAPI_EFCore10.Models;
+using FluentAPI_EFCore10.Models.VMs;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
