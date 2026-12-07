@@ -67,11 +67,6 @@ namespace FluentAPI_EFCore10.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETDATE()");
 
-                    b.Property<int>("NumeroInscripciones")
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("int")
-                        .HasComputedColumnSql("(SELECT COUNT(*) FROM Academico.Inscripciones i WHERE i.CursoId = Id)", true);
-
                     b.Property<decimal>("Precio")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("decimal(10, 2)")

@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FluentAPI_EFCore10.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261204201758_AddColumns_Cursos")]
+    [Migration("20261207192216_AddColumns_Cursos")]
     partial class AddColumns_Cursos
     {
         /// <inheritdoc />
@@ -69,11 +69,6 @@ namespace FluentAPI_EFCore10.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETDATE()");
-
-                    b.Property<int>("NumeroInscripciones")
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("int")
-                        .HasComputedColumnSql("(SELECT COUNT(*) FROM Academico.Inscripciones i WHERE i.CursoId = Id)", true);
 
                     b.Property<decimal>("Precio")
                         .ValueGeneratedOnAdd()

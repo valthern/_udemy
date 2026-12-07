@@ -31,6 +31,25 @@ public class ApplicationDbContext : DbContext
             .IsRequired()
             .HasMaxLength(150);
 
+            entity.ToTable(tb => tb.HasCheckConstraint("CK_Estudiantes_Email", "[Email] LIKE '%_@_%._%'"));
+
+            entity.HasIndex(e => e.Email)
+            .IsUnique();
+
+            entity.ToTable(tb => tb.HasCheckConstraint("CK_Estudiantes_SitioWeb", "[SitioWeb] LIKE 'http%'"));
+
+            entity.Property(e => e.Telefono)
+            .HasMaxLength(15)
+            .IsUnicode(false);
+
+            entity.ToTable(tb => tb.HasCheckConstraint("CK_Estudiantes_Telefono", "[Telefono] >= 0"));
+
+            // Código obsoleto:
+            //entity.HasCheckConstraint("CK_Estudiantes_Edad", "[Edad] BETWEEN 18 AND 100");
+
+            // Edad con rango permitido (usando restricción SQL)
+            entity.ToTable(tb => tb.HasCheckConstraint("CK_Estudiantes_Edad", "[Edad] BETWEEN 18 AND 100"));
+
             entity.Property(e => e.FechaRegistro)
             .HasDefaultValueSql("GETDATE()");
         });
@@ -58,8 +77,10 @@ public class ApplicationDbContext : DbContext
             entity.Property(c => c.FechaCreacion)
             .HasDefaultValueSql("GETDATE()");
 
-            entity.Property(c => c.NumeroInscripciones)
-            .HasComputedColumnSql("(SELECT COUNT(*) FROM Academico.Inscripciones i WHERE i.CursoId = Id)", stored: true);
+            //entity.Property(c => c.NumeroInscripciones)
+            //.HasComputedColumnSql("(SELECT COUNT(*) FROM Academico.Inscripciones i WHERE i.CursoId = Id)", stored: true);
+
+            entity.Ignore(c => c.NumeroInscripciones);
 
             // Token de concurrencia.
             entity.Property(c=> c.RowVersion)

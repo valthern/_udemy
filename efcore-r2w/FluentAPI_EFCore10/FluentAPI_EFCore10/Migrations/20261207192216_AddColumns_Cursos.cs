@@ -34,25 +34,11 @@ namespace FluentAPI_EFCore10.Migrations
                 type: "rowversion",
                 rowVersion: true,
                 nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "NumeroInscripciones",
-                schema: "Academico",
-                table: "Cursos",
-                type: "int",
-                nullable: false,
-                computedColumnSql: "(SELECT COUNT(*) FROM Academico.Inscripciones i WHERE i.CursoId = Id)",
-                stored: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "NumeroInscripciones",
-                schema: "Academico",
-                table: "Cursos");
-
             migrationBuilder.DropColumn(
                 name: "FechaCreacion",
                 schema: "Academico",
