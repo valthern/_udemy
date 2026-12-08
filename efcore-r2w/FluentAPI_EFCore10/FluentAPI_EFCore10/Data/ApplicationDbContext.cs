@@ -27,28 +27,35 @@ public class ApplicationDbContext : DbContext
             .IsRequired()
             .HasMaxLength(100);
 
+            #region Email
             entity.Property(e => e.Email)
             .IsRequired()
             .HasMaxLength(150);
 
             entity.ToTable(tb => tb.HasCheckConstraint("CK_Estudiantes_Email", "[Email] LIKE '%_@_%._%'"));
 
+            // Esta validación no se puede realizar con DataAnnotations, por lo que se hace con Fluent API.
             entity.HasIndex(e => e.Email)
             .IsUnique();
+            #endregion
 
             entity.ToTable(tb => tb.HasCheckConstraint("CK_Estudiantes_SitioWeb", "[SitioWeb] LIKE 'http%'"));
 
+            #region Telefono
             entity.Property(e => e.Telefono)
             .HasMaxLength(15)
             .IsUnicode(false);
 
             entity.ToTable(tb => tb.HasCheckConstraint("CK_Estudiantes_Telefono", "[Telefono] >= 0"));
+            #endregion
 
+            #region Edad
             // Código obsoleto:
             //entity.HasCheckConstraint("CK_Estudiantes_Edad", "[Edad] BETWEEN 18 AND 100");
 
             // Edad con rango permitido (usando restricción SQL)
             entity.ToTable(tb => tb.HasCheckConstraint("CK_Estudiantes_Edad", "[Edad] BETWEEN 18 AND 100"));
+            #endregion
 
             entity.Property(e => e.FechaRegistro)
             .HasDefaultValueSql("GETDATE()");

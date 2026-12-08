@@ -95,6 +95,9 @@ namespace FluentAPI_EFCore10.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("Edad")
+                        .HasColumnType("int");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -110,9 +113,29 @@ namespace FluentAPI_EFCore10.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("SitioWeb")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Telefono")
+                        .HasMaxLength(15)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(15)");
+
                     b.HasKey("Id");
 
-                    b.ToTable("Estudiantes", "Academico");
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Estudiantes", "Academico", t =>
+                        {
+                            t.HasCheckConstraint("CK_Estudiantes_Edad", "[Edad] BETWEEN 18 AND 100");
+
+                            t.HasCheckConstraint("CK_Estudiantes_Email", "[Email] LIKE '%_@_%._%'");
+
+                            t.HasCheckConstraint("CK_Estudiantes_SitioWeb", "[SitioWeb] LIKE 'http%'");
+
+                            t.HasCheckConstraint("CK_Estudiantes_Telefono", "[Telefono] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("FluentAPI_EFCore10.Models.Entities.Inscripcion", b =>
