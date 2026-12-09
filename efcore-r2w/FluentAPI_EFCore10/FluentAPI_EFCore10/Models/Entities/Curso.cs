@@ -11,6 +11,7 @@ public class Curso
     public int NumeroInscripciones { get; set; }
     // Para control de concurrencia
     public byte[] RowVersion { get; set; }
+    public bool Activo { get; set; } = true;
     public List<Clase> Clases { get; set; }
     // Propiedad de navegación para la relación muchos a muchos con Curso
     // (Para uso en configuración automática).

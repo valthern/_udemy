@@ -44,6 +44,78 @@ namespace FluentAPI_EFCore10.Migrations
                     b.HasIndex("CursoId");
 
                     b.ToTable("Clases", "Academico");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Contenido = "Conceptos básicos del lenguaje C# y su entorno.",
+                            CursoId = 1,
+                            Titulo = "Introducción a C#"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Contenido = "Principios de la Programación Orientada a Objetos.",
+                            CursoId = 1,
+                            Titulo = "POO en C#"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Contenido = "Fundamentos de la arquitectura MVC en ASP.NET.",
+                            CursoId = 2,
+                            Titulo = "Estructura MVC"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Contenido = "Creación y manejo de controladores y vistas Razor.",
+                            CursoId = 2,
+                            Titulo = "Controladores y Vistas"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Contenido = "Configuración inicial de Entity Framework Core.",
+                            CursoId = 3,
+                            Titulo = "DbContext y entidades"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Contenido = "Uso de LINQ para acceder y filtrar datos.",
+                            CursoId = 3,
+                            Titulo = "Consultas LINQ"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Contenido = "Introducción a componentes y ciclo de vida.",
+                            CursoId = 4,
+                            Titulo = "Fundamentos de Blazor"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Contenido = "Manejo de formularios en Blazor WebAssembly.",
+                            CursoId = 4,
+                            Titulo = "Formularios y binding"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Contenido = "Aplicación práctica de los principios SOLID en .NET.",
+                            CursoId = 5,
+                            Titulo = "Principios SOLID"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Contenido = "Implementación de CQRS usando MediatR.",
+                            CursoId = 5,
+                            Titulo = "CQRS y MediatR"
+                        });
                 });
 
             modelBuilder.Entity("FluentAPI_EFCore10.Models.Entities.Curso", b =>
@@ -53,6 +125,9 @@ namespace FluentAPI_EFCore10.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Descripcion")
                         .HasColumnType("text");
@@ -84,7 +159,62 @@ namespace FluentAPI_EFCore10.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Cursos", "Academico");
+                    b.ToTable("Cursos", "Academico", t =>
+                        {
+                            t.HasCheckConstraint("CK_Cursos_Precio", "[Precio] >= 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Activo = true,
+                            Descripcion = "Curso completo para aprender los fundamentos de C# y programación orientada a objetos.",
+                            DuracionHoras = 40,
+                            FechaCreacion = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Precio = 99.99m,
+                            Titulo = "C# desde Cero"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Activo = true,
+                            Descripcion = "Desarrollo web profesional con ASP.NET MVC, Razor y Entity Framework.",
+                            DuracionHoras = 50,
+                            FechaCreacion = new DateTime(2024, 2, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Precio = 129.99m,
+                            Titulo = "ASP.NET MVC Avanzado"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Activo = true,
+                            Descripcion = "Aprende a trabajar con bases de datos relacionales usando EF Core desde cero hasta avanzado.",
+                            DuracionHoras = 35,
+                            FechaCreacion = new DateTime(2024, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Precio = 149.99m,
+                            Titulo = "Entity Framework Core Completo"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Activo = true,
+                            Descripcion = "Crea aplicaciones web interactivas en .NET usando Blazor y componentes reutilizables.",
+                            DuracionHoras = 45,
+                            FechaCreacion = new DateTime(2024, 4, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Precio = 179.99m,
+                            Titulo = "Blazor WebAssembly Moderno"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Activo = true,
+                            Descripcion = "Implementa una arquitectura profesional y escalable con principios SOLID, CQRS y DDD.",
+                            DuracionHoras = 60,
+                            FechaCreacion = new DateTime(2024, 5, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Precio = 199.99m,
+                            Titulo = "Clean Architecture en .NET"
+                        });
                 });
 
             modelBuilder.Entity("FluentAPI_EFCore10.Models.Entities.Estudiante", b =>
@@ -124,7 +254,14 @@ namespace FluentAPI_EFCore10.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("IX_Estudiantes_Email");
+
+                    b.HasIndex("Nombre")
+                        .HasDatabaseName("IX_Estudiantes_Nombre");
+
+                    b.HasIndex("Nombre", "Edad")
+                        .HasDatabaseName("IX_Estudiantes_Nombre_Edad");
 
                     b.ToTable("Estudiantes", "Academico", t =>
                         {
@@ -135,6 +272,58 @@ namespace FluentAPI_EFCore10.Migrations
                             t.HasCheckConstraint("CK_Estudiantes_SitioWeb", "[SitioWeb] LIKE 'http%'");
 
                             t.HasCheckConstraint("CK_Estudiantes_Telefono", "[Telefono] >= 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Edad = 25,
+                            Email = "juan.perez@mail.com",
+                            FechaRegistro = new DateTime(2024, 1, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Nombre = "Juan Pérez",
+                            SitioWeb = "https://juanperez.dev",
+                            Telefono = "+57 3001112233"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Edad = 22,
+                            Email = "ana.gomez@mail.com",
+                            FechaRegistro = new DateTime(2024, 2, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Nombre = "Ana Gómez",
+                            SitioWeb = "https://anagomez.com",
+                            Telefono = "+57 3012223344"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Edad = 30,
+                            Email = "carlos.ruiz@mail.com",
+                            FechaRegistro = new DateTime(2024, 3, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Nombre = "Carlos Ruiz",
+                            SitioWeb = "https://carlosruiz.net",
+                            Telefono = "+57 3023334455"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Edad = 27,
+                            Email = "laura.torres@mail.com",
+                            FechaRegistro = new DateTime(2024, 4, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Nombre = "Laura Torres",
+                            SitioWeb = "https://lauratorres.com",
+                            Telefono = "+57 3034445566"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Edad = 29,
+                            Email = "andres.martinez@mail.com",
+                            FechaRegistro = new DateTime(2024, 5, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Nombre = "Andrés Martínez",
+                            SitioWeb = "https://andresmartinez.dev",
+                            Telefono = "+57 3045556677"
                         });
                 });
 
@@ -167,6 +356,56 @@ namespace FluentAPI_EFCore10.Migrations
                     b.HasIndex("CursoId");
 
                     b.ToTable("Inscripciones", "Academico");
+
+                    b.HasData(
+                        new
+                        {
+                            EstudianteId = 1,
+                            CursoId = 1,
+                            Calificacion = 4.5m,
+                            Estado = "Activo",
+                            FechaInscripcion = new DateTime(2024, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            EstudianteId = 1,
+                            CursoId = 2,
+                            Calificacion = 4.8m,
+                            Estado = "Finalizado",
+                            FechaInscripcion = new DateTime(2024, 6, 5, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            EstudianteId = 2,
+                            CursoId = 3,
+                            Calificacion = 4.9m,
+                            Estado = "Activo",
+                            FechaInscripcion = new DateTime(2024, 6, 10, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            EstudianteId = 3,
+                            CursoId = 1,
+                            Calificacion = 4.3m,
+                            Estado = "Activo",
+                            FechaInscripcion = new DateTime(2024, 6, 15, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            EstudianteId = 4,
+                            CursoId = 4,
+                            Calificacion = 4.6m,
+                            Estado = "Activo",
+                            FechaInscripcion = new DateTime(2024, 6, 20, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            EstudianteId = 5,
+                            CursoId = 5,
+                            Calificacion = 4.9m,
+                            Estado = "Activo",
+                            FechaInscripcion = new DateTime(2024, 6, 25, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        });
                 });
 
             modelBuilder.Entity("FluentAPI_EFCore10.Models.Entities.PerfilAcademico", b =>
@@ -192,6 +431,43 @@ namespace FluentAPI_EFCore10.Migrations
                         .IsUnique();
 
                     b.ToTable("PerfilesAcademicos", "Academico");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            EstudianteId = 1,
+                            Nivel = "Licenciatura en Ingeniería de Software",
+                            Promedio = 4.5m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            EstudianteId = 2,
+                            Nivel = "Maestría en Ciencia de Datos",
+                            Promedio = 4.8m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            EstudianteId = 3,
+                            Nivel = "Licenciatura en Sistemas de Información",
+                            Promedio = 4.3m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            EstudianteId = 4,
+                            Nivel = "Maestría en Inteligencia Artificial",
+                            Promedio = 4.9m
+                        },
+                        new
+                        {
+                            Id = 5,
+                            EstudianteId = 5,
+                            Nivel = "Licenciatura en Ciencias de la Computación",
+                            Promedio = 4.7m
+                        });
                 });
 
             modelBuilder.Entity("FluentAPI_EFCore10.Models.Entities.Clase", b =>
@@ -203,6 +479,39 @@ namespace FluentAPI_EFCore10.Migrations
                         .IsRequired();
 
                     b.Navigation("Curso");
+                });
+
+            modelBuilder.Entity("FluentAPI_EFCore10.Models.Entities.Estudiante", b =>
+                {
+                    b.OwnsOne("FluentAPI_EFCore10.Models.Entities.Direccion", "Direccion", b1 =>
+                        {
+                            b1.Property<int>("EstudianteId")
+                                .HasColumnType("int");
+
+                            b1.Property<string>("Calle")
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("Calle");
+
+                            b1.Property<string>("Ciudad")
+                                .HasMaxLength(50)
+                                .HasColumnType("nvarchar(50)")
+                                .HasColumnName("Ciudad");
+
+                            b1.Property<string>("Pais")
+                                .HasMaxLength(50)
+                                .HasColumnType("nvarchar(50)")
+                                .HasColumnName("Pais");
+
+                            b1.HasKey("EstudianteId");
+
+                            b1.ToTable("Estudiantes", "Academico");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EstudianteId");
+                        });
+
+                    b.Navigation("Direccion");
                 });
 
             modelBuilder.Entity("FluentAPI_EFCore10.Models.Entities.Inscripcion", b =>

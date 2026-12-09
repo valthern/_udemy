@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace FluentAPI_EFCore10.Models.Entities;
 
@@ -26,6 +27,8 @@ public class Estudiante
     [RegularExpression(@"^http[s]?:\/\/.*$", ErrorMessage = "El campo {0} debe ser una URL válida.")]
     public string SitioWeb { get; set; }
 
+    public Direccion Direccion { get; set; }
+
     public PerfilAcademico PerfilAcademico { get; set; }
 
     // Propiedad de navegación para la relación muchos a muchos con Curso
@@ -33,4 +36,13 @@ public class Estudiante
     //public List<Curso> Cursos { get; set; }
 
     public List<Inscripcion> Inscripciones { get; set; }
+}
+
+// Sólo informativo. lo definiremos con Fluent API.
+[Owned]
+public class Direccion
+{
+    public string Calle { get; set; }
+    public string Ciudad { get; set; }
+    public string Pais { get; set; }
 }
