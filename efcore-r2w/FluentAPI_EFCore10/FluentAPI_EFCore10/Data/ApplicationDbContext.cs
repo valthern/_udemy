@@ -51,7 +51,8 @@ public class ApplicationDbContext : DbContext
             #region Telefono
             entity.Property(e => e.Telefono)
             .HasMaxLength(15)
-            .IsUnicode(false);
+            .IsUnicode(false)
+            .HasColumnType("varchar(15)");
 
             // Si el teléfono lo manejáramos como dun dato entero, ésta validación tendría cabida
             //entity.ToTable(tb => tb.HasCheckConstraint("CK_Estudiantes_Telefono", "[Telefono] >= 0"));
@@ -70,13 +71,16 @@ public class ApplicationDbContext : DbContext
             {
                 dir.Property(d => d.Calle)
                 .HasMaxLength(100)
-                .HasColumnName("Calle");
+                .HasColumnName("Calle")
+                .IsRequired();
                 dir.Property(d => d.Ciudad)
                 .HasMaxLength(50)
-                .HasColumnName("Ciudad");
+                .HasColumnName("Ciudad")
+                .IsRequired();
                 dir.Property(d => d.Pais)
                 .HasMaxLength(50)
-                .HasColumnName("Pais");
+                .HasColumnName("Pais")
+                .IsRequired();
             });
 
             entity.Property(e => e.FechaRegistro)
@@ -139,11 +143,12 @@ public class ApplicationDbContext : DbContext
 
             entity.HasKey(p => p.Id);
 
-            //entity.Property(p => p.Nivel)
-            //.IsRequired()
-            //.HasMaxLength(50);
+            entity.Property(p => p.Nivel)
+            .IsRequired()
+            .HasMaxLength(150);
 
-            //entity.Property(p => p.Promedio)
+            entity.Property(p => p.Promedio)
+            .HasPrecision(5, 2);
             //.HasColumnType("decimal(5, 2)");
 
             entity.HasOne(p => p.Estudiante)
@@ -157,6 +162,13 @@ public class ApplicationDbContext : DbContext
             entity.ToTable("Clases", "Academico");
 
             entity.HasKey(c => c.Id);
+
+            entity.Property(c => c.Titulo)
+            .IsRequired()
+            .HasMaxLength(100);
+
+            entity.Property(c => c.Contenido)
+            .HasMaxLength(1000);
 
             entity.HasOne(c => c.Curso)
             .WithMany(curso => curso.Clases)

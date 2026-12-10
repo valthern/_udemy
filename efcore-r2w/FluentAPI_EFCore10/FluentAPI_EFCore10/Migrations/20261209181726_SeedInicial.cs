@@ -13,6 +13,22 @@ namespace FluentAPI_EFCore10.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropCheckConstraint(
+                name: "CK_Estudiantes_Telefono",
+                schema: "Academico",
+                table: "Estudiantes");
+
+            migrationBuilder.AlterColumn<decimal>(
+                name: "Promedio",
+                schema: "Academico",
+                table: "PerfilesAcademicos",
+                type: "decimal(5,2)",
+                precision: 5,
+                scale: 2,
+                nullable: false,
+                oldClrType: typeof(decimal),
+                oldType: "decimal(18,2)");
+
             migrationBuilder.AddColumn<string>(
                 name: "Calle",
                 schema: "Academico",
@@ -64,11 +80,11 @@ namespace FluentAPI_EFCore10.Migrations
                 columns: new[] { "Id", "Edad", "Email", "FechaRegistro", "Nombre", "SitioWeb", "Telefono" },
                 values: new object[,]
                 {
-                    { 1, 25, "juan.perez@mail.com", new DateTime(2024, 1, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "Juan Pérez", "https://juanperez.dev", "+57 3001112233" },
-                    { 2, 22, "ana.gomez@mail.com", new DateTime(2024, 2, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), "Ana Gómez", "https://anagomez.com", "+57 3012223344" },
-                    { 3, 30, "carlos.ruiz@mail.com", new DateTime(2024, 3, 5, 0, 0, 0, 0, DateTimeKind.Unspecified), "Carlos Ruiz", "https://carlosruiz.net", "+57 3023334455" },
-                    { 4, 27, "laura.torres@mail.com", new DateTime(2024, 4, 12, 0, 0, 0, 0, DateTimeKind.Unspecified), "Laura Torres", "https://lauratorres.com", "+57 3034445566" },
-                    { 5, 29, "andres.martinez@mail.com", new DateTime(2024, 5, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "Andrés Martínez", "https://andresmartinez.dev", "+57 3045556677" }
+                    { 1, 25, "juan.perez@mail.com", new DateTime(2024, 1, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "Juan Pérez", "https://juanperez.dev", "+573001112233" },
+                    { 2, 22, "ana.gomez@mail.com", new DateTime(2024, 2, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), "Ana Gómez", "https://anagomez.com", "+573012223344" },
+                    { 3, 30, "carlos.ruiz@mail.com", new DateTime(2024, 3, 5, 0, 0, 0, 0, DateTimeKind.Unspecified), "Carlos Ruiz", "https://carlosruiz.net", "+573023334455" },
+                    { 4, 27, "laura.torres@mail.com", new DateTime(2024, 4, 12, 0, 0, 0, 0, DateTimeKind.Unspecified), "Laura Torres", "https://lauratorres.com", "+573034445566" },
+                    { 5, 29, "andres.martinez@mail.com", new DateTime(2024, 5, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "Andrés Martínez", "https://andresmartinez.dev", "+573045556677" }
                 });
 
             migrationBuilder.InsertData(
@@ -358,6 +374,23 @@ namespace FluentAPI_EFCore10.Migrations
                 name: "Activo",
                 schema: "Academico",
                 table: "Cursos");
+
+            migrationBuilder.AlterColumn<decimal>(
+                name: "Promedio",
+                schema: "Academico",
+                table: "PerfilesAcademicos",
+                type: "decimal(18,2)",
+                nullable: false,
+                oldClrType: typeof(decimal),
+                oldType: "decimal(5,2)",
+                oldPrecision: 5,
+                oldScale: 2);
+
+            migrationBuilder.AddCheckConstraint(
+                name: "CK_Estudiantes_Telefono",
+                schema: "Academico",
+                table: "Estudiantes",
+                sql: "[Telefono] >= 0");
         }
     }
 }

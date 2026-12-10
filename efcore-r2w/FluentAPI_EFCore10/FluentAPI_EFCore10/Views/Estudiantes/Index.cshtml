@@ -1,0 +1,48 @@
+﻿@model IEnumerable<FluentAPI_EFCore10.Models.Entities.Estudiante>
+
+@{
+    ViewBag.Title = "Listado de Estudiantes";
+}
+
+<h2 class="mb-3">@ViewBag.Title</h2>
+
+<form method="get" class="mb-3 d-flex">
+    <input type="text" name="busqueda" class="form-control me-2" placeholder="Buscar por nombre o correo" />
+    <button type="submit" class="btn btn-primary">Buscar</button>
+</form>
+
+<p>
+    <a asp-action="Create" class="btn btn-success">Nuevo Estudiante</a>
+</p>
+
+<table class="table table-bordered table-striped align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Id</th>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Edad</th>
+            <th>Teléfono</th>
+            <th>Ciudad</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Id</td>
+                <td>@item.Nombre</td>
+                <td>@item.Email</td>
+                <td>@item.Edad</td>
+                <td>@item.Telefono</td>
+                <td>@item.Direccion?.Ciudad</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Editar</a>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Detalle</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Eliminar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

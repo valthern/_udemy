@@ -31,13 +31,16 @@ namespace FluentAPI_EFCore10.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Contenido")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<int>("CursoId")
                         .HasColumnType("int");
 
                     b.Property<string>("Titulo")
-                        .HasColumnType("nvarchar(max)");
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -270,8 +273,6 @@ namespace FluentAPI_EFCore10.Migrations
                             t.HasCheckConstraint("CK_Estudiantes_Email", "[Email] LIKE '%_@_%._%'");
 
                             t.HasCheckConstraint("CK_Estudiantes_SitioWeb", "[SitioWeb] LIKE 'http%'");
-
-                            t.HasCheckConstraint("CK_Estudiantes_Telefono", "[Telefono] >= 0");
                         });
 
                     b.HasData(
@@ -283,7 +284,7 @@ namespace FluentAPI_EFCore10.Migrations
                             FechaRegistro = new DateTime(2024, 1, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Juan Pérez",
                             SitioWeb = "https://juanperez.dev",
-                            Telefono = "+57 3001112233"
+                            Telefono = "+573001112233"
                         },
                         new
                         {
@@ -293,7 +294,7 @@ namespace FluentAPI_EFCore10.Migrations
                             FechaRegistro = new DateTime(2024, 2, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Ana Gómez",
                             SitioWeb = "https://anagomez.com",
-                            Telefono = "+57 3012223344"
+                            Telefono = "+573012223344"
                         },
                         new
                         {
@@ -303,7 +304,7 @@ namespace FluentAPI_EFCore10.Migrations
                             FechaRegistro = new DateTime(2024, 3, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Carlos Ruiz",
                             SitioWeb = "https://carlosruiz.net",
-                            Telefono = "+57 3023334455"
+                            Telefono = "+573023334455"
                         },
                         new
                         {
@@ -313,7 +314,7 @@ namespace FluentAPI_EFCore10.Migrations
                             FechaRegistro = new DateTime(2024, 4, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Laura Torres",
                             SitioWeb = "https://lauratorres.com",
-                            Telefono = "+57 3034445566"
+                            Telefono = "+573034445566"
                         },
                         new
                         {
@@ -323,7 +324,7 @@ namespace FluentAPI_EFCore10.Migrations
                             FechaRegistro = new DateTime(2024, 5, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Andrés Martínez",
                             SitioWeb = "https://andresmartinez.dev",
-                            Telefono = "+57 3045556677"
+                            Telefono = "+573045556677"
                         });
                 });
 
@@ -420,10 +421,13 @@ namespace FluentAPI_EFCore10.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Nivel")
-                        .HasColumnType("nvarchar(max)");
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.Property<decimal>("Promedio")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
 
                     b.HasKey("Id");
 
@@ -489,16 +493,19 @@ namespace FluentAPI_EFCore10.Migrations
                                 .HasColumnType("int");
 
                             b1.Property<string>("Calle")
+                                .IsRequired()
                                 .HasMaxLength(100)
                                 .HasColumnType("nvarchar(100)")
                                 .HasColumnName("Calle");
 
                             b1.Property<string>("Ciudad")
+                                .IsRequired()
                                 .HasMaxLength(50)
                                 .HasColumnType("nvarchar(50)")
                                 .HasColumnName("Ciudad");
 
                             b1.Property<string>("Pais")
+                                .IsRequired()
                                 .HasMaxLength(50)
                                 .HasColumnType("nvarchar(50)")
                                 .HasColumnName("Pais");
