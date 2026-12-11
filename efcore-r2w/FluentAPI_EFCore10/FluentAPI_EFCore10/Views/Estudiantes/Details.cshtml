@@ -1,0 +1,27 @@
+﻿@model FluentAPI_EFCore10.Models.Entities.Estudiante
+
+<h2>Detalle del Estudiante</h2>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Nombre</dt>
+    <dd class="col-sm-9">@Model.Nombre</dd>
+
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+
+    <dt class="col-sm-3">Edad</dt>
+    <dd class="col-sm-9">@Model.Edad</dd>
+
+    <dt class="col-sm-3">Teléfono</dt>
+    <dd class="col-sm-9">@Model.Telefono</dd>
+
+    <dt class="col-sm-3">Sitio Web</dt>
+    <dd class="col-sm-9">@Model.SitioWeb</dd>
+
+    <dt class="col-sm-3">Dirección</dt>
+    <dd class="col-sm-9">@Model.Direccion?.Calle, @Model.Direccion?.Ciudad, @Model.Direccion?.Pais</dd>
+</dl>
+/quote Mode MaduroDePuebla +rniwgovxzT
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Editar</a>
+<a asp-action="Index" class="btn btn-secondary">Volver</a>

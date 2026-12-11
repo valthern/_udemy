@@ -24,6 +24,19 @@ public class EstudiantesController : Controller
             .ToListAsync());
     }
 
+    public async Task<IActionResult> Details(int? id)
+    {
+        if (id is null) return NotFound();
+
+        var estudiante = await context.Estudiantes
+            .Include(e => e.PerfilAcademico)
+            .FirstOrDefaultAsync(e => e.Id == id);
+
+        if (estudiante is null) return NotFound();
+
+        return View(estudiante);
+    }
+
     public IActionResult Create() => View();
 
     [HttpPost]
@@ -50,9 +63,10 @@ public class EstudiantesController : Controller
         return View(estudiante);
     }
 
+    [HttpPost]
     public async Task<IActionResult> Edit(int id, Estudiante estudiante)
     {
-        if(id !=estudiante.Id) return NotFound();
+        if (id != estudiante.Id) return NotFound();
 
         if (ModelState.IsValid)
         {
@@ -74,4 +88,49 @@ public class EstudiantesController : Controller
 
         return View(estudiante);
     }
+
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id is null) return NotFound();
+
+        var estudiante = await context.Estudiantes
+            .FirstOrDefaultAsync(e => e.Id == id);
+
+        if (estudiante is null) return NotFound();
+
+        return View(estudiante);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var estudiante = await context.Estudiantes
+            .FindAsync(id);
+
+        if (estudiante is not null)
+        {
+            context.Estudiantes.Remove(estudiante);
+            await context.SaveChangesAsync();
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Deferred Execution
+    public async Task<IActionResult> EjecucionDiferida(string busqueda)
+    {
+        var consulta = context.Estudiantes
+            .Where(e => e.Edad > 20)
+            .OrderBy(e => e.Nombre);
+
+        Console.WriteLine("La consulta fue construída sin ejecutar");
+
+        var lista = await consulta.ToListAsync();
+
+        Console.WriteLine($"Se ejecutó la consulta y se obtuvieron {lista.Count} registros.");
+
+        return View(lista);
+    }
+
 }

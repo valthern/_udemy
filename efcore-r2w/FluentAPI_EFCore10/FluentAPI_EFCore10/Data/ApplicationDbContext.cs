@@ -1,4 +1,6 @@
 ﻿using FluentAPI_EFCore10.Models.Entities;
+using FluentAPI_EFCore10.Models.ValueObjects;
+using Microsoft.AspNetCore.Mvc.ViewFeatures.Buffers;
 using Microsoft.EntityFrameworkCore;
 
 namespace FluentAPI_EFCore10.Data;
@@ -135,6 +137,16 @@ public class ApplicationDbContext : DbContext
             entity.HasQueryFilter(c => c.Activo == true);
             // Para invalidar en un momento dado el filtro global, se puede usar el método IgnoreQueryFilters() en la consulta. Ejemplo:
             // var cursos = await _context.Cursos.IgnoreQueryFilters().ToListAsync();
+
+            entity.Property(c => c.RangoRecomendado)
+            .HasConversion(
+                // De object a string (para guardar en la BD)
+                value => value.ToString(),
+                // De string a object (para leer el valor obtenido en la BD)
+                value => RangoEdad.Parse(value))
+            .HasMaxLength(20)
+            .HasColumnName("RangoEdad")
+            .IsUnicode(false);
         });
 
         modelBuilder.Entity<PerfilAcademico>(entity =>
@@ -145,7 +157,8 @@ public class ApplicationDbContext : DbContext
 
             entity.Property(p => p.Nivel)
             .IsRequired()
-            .HasMaxLength(150);
+            .HasMaxLength(150)
+            .HasConversion<string>();
 
             entity.Property(p => p.Promedio)
             .HasPrecision(5, 2);

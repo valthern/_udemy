@@ -1,0 +1,14 @@
+﻿@model FluentAPI_EFCore10.Models.Entities.Estudiante
+
+<h2>Eliminar Estudiante</h2>
+<hr />
+
+<div class="alert alert-danger">
+    ¿Está seguro de eliminar al estudiante <strong>@Model.Nombre</strong>?
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>

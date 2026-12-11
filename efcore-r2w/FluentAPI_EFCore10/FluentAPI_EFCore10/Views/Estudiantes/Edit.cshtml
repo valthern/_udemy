@@ -1,9 +1,9 @@
 ﻿@model FluentAPI_EFCore10.Models.Entities.Estudiante
 @{
-    ViewData["Title"] = "Editar Estudiante";
+    ViewBag.Title = "Editar Estudiante";
 }
 
-<h2>Editar Estudiante</h2>
+<h2>@ViewBag.Title</h2>
 <hr />
 
 <form asp-action="Edit" method="post">

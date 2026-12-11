@@ -1,4 +1,6 @@
-﻿namespace FluentAPI_EFCore10.Models.Entities;
+﻿using FluentAPI_EFCore10.Models.ValueObjects;
+
+namespace FluentAPI_EFCore10.Models.Entities;
 
 public class Curso
 {
@@ -6,6 +8,7 @@ public class Curso
     public string Titulo { get; set; }
     public string Descripcion { get; set; }
     public int DuracionHoras { get; set; }
+    public RangoEdad RangoRecomendado { get; set; }
     public decimal Precio { get; set; }
     public DateTime FechaCreacion { get; set; }
     public int NumeroInscripciones { get; set; }
