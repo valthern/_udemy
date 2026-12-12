@@ -6,8 +6,8 @@ public class PerfilAcademico
 {
     public int Id { get; set; }
 
-    //public string Nivel { get; set; }
-    public NivelEducativoEnum Nivel { get; set; }
+    public string Nivel { get; set; }
+    //public NivelEducativoEnum Nivel { get; set; }
 
     public decimal Promedio { get; set; }
 

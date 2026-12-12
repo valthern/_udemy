@@ -1,0 +1,38 @@
+﻿@model IEnumerable<FluentAPI_EFCore10.Models.Entities.Estudiante>
+
+<h2>Ejemplo de IQueryable</h2>
+<hr />
+
+<form method="get">
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <input type="text" name="busqueda" class="form-control" placeholder="Buscar por nombre" />
+        </div>
+        <div class="col-md-3">
+            <input type="number" name="edadMinima" class="form-control" placeholder="Edad mínima" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+        </div>
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Edad</th>
+            <th>Email</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var e in Model)
+        {
+            <tr>
+                <td>@e.Nombre</td>
+                <td>@e.Edad</td>
+                <td>@e.Email</td>
+            </tr>
+        }
+    </tbody>
+</table>

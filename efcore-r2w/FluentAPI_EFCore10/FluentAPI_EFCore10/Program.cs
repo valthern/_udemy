@@ -9,7 +9,9 @@ builder.Services.AddControllersWithViews();
 // Configuración de la basde de datos
 var strConnName= "DefaultConnection";
 var strConn = builder.Configuration.GetConnectionString(strConnName);
-builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(strConn));
+builder.Services
+    .AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(strConn)
+        .LogTo(Console.WriteLine, LogLevel.Information));
 
 var app = builder.Build();
 

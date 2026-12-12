@@ -1,1 +1,17 @@
-﻿
+﻿@model IEnumerable<FluentAPI_EFCore10.Models.Entities.Estudiante>
+
+<h2>Ejemplo de Ejecución Diferida</h2>
+
+<hr />
+
+<p>
+    La consulta solo se ejecuta al necesitar los datos,
+    por ejemplo al convertir a <code>ToListAsync()</code> o al recorrer con <code>foreach</code>
+</p>
+
+<ul>
+    @foreach (var e in Model)
+    {
+        <li>@e.Nombre - @e.Edad años</li>
+    }
+</ul>

@@ -72,8 +72,14 @@ public class EstudiantesController : Controller
         {
             try
             {
+                // Detached.
+                System.Diagnostics.Debug.WriteLine($"Estado antes de modificar: {context.Entry(estudiante).State}");
                 context.Update(estudiante);
+                // Modified.
+                System.Diagnostics.Debug.WriteLine($"Estado después de modificar: {context.Entry(estudiante).State}");
                 await context.SaveChangesAsync();
+                // Unchanged.
+                System.Diagnostics.Debug.WriteLine($"Estado antes de modificar: {context.Entry(estudiante).State}");
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -124,7 +130,7 @@ public class EstudiantesController : Controller
             .Where(e => e.Edad > 20)
             .OrderBy(e => e.Nombre);
 
-        Console.WriteLine("La consulta fue construída sin ejecutar");
+        Console.WriteLine("La consulta fue construída sin ejecutar.");
 
         var lista = await consulta.ToListAsync();
 
@@ -133,4 +139,36 @@ public class EstudiantesController : Controller
         return View(lista);
     }
 
+    // IEnumerable<T>
+    public async Task<IActionResult> IEnumerableEjemplo(string busqueda)
+    {
+        var query = context.Estudiantes
+            .Where(e => e.Edad >= 18);
+
+        IEnumerable<Estudiante> lista = await query.ToListAsync();
+
+        var mayoresDe30 = lista.Where(e => e.Edad > 30).ToList();
+
+        Console.WriteLine($"Total en BD: {lista.Count()} - Mayores de 30: {mayoresDe30.Count()}");
+
+        return View(mayoresDe30);
+    }
+
+    // IQueryable<T>
+    public async Task<IActionResult> IQueryableEjemplo(string? busqueda, int? edadMinima)
+    {
+        IQueryable<Estudiante> consulta = context.Estudiantes;
+
+        if (!string.IsNullOrWhiteSpace(busqueda))
+            consulta = consulta.Where(e => e.Nombre.Contains(busqueda));
+
+        if (edadMinima.HasValue)
+            consulta = consulta.Where(e => e.Edad >= edadMinima.Value);
+
+        var resultado = await consulta
+            .OrderBy(e => e.Nombre)
+            .ToListAsync();
+
+        return View(resultado);
+    }
 }

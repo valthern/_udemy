@@ -1,0 +1,17 @@
+﻿@model IEnumerable<FluentAPI_EFCore10.Models.Entities.Estudiante>
+
+<h2>Ejemplo de IEnumerable</h2>
+
+<hr />
+
+<p>
+    La primera parte de la consulta (hasta <code>ToList()</code>) se ejecutó en la base de datos.<br />
+    Las operaciones posteriores con <code>IEnumerable</code> se ejecutaron en memoria.
+</p>
+
+<ul>
+    @foreach (var e in Model)
+    {
+        <li>@e.Nombre - @e.Edad años - @e.Email</li>
+    }
+</ul>
