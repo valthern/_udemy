@@ -1,7 +1,10 @@
 ﻿using FluentAPI_EFCore10.Data;
 using FluentAPI_EFCore10.Models.Entities;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualBasic;
+using System.Diagnostics;
 
 namespace FluentAPI_EFCore10.Controllers;
 
@@ -63,6 +66,39 @@ public class EstudiantesController : Controller
         return View(estudiante);
     }
 
+    //[HttpPost]
+    //public async Task<IActionResult> Edit(int id, Estudiante estudiante)
+    //{
+    //    if (id != estudiante.Id) return NotFound();
+
+    //    if (ModelState.IsValid)
+    //    {
+    //        try
+    //        {
+    //            // Detached.
+    //            Debug.WriteLine($"Estado antes de modificar: {context.Entry(estudiante).State}");
+    //            context.Update(estudiante);
+    //            // Modified.
+    //            Debug.WriteLine($"Estado después de modificar: {context.Entry(estudiante).State}");
+    //            await context.SaveChangesAsync();
+    //            // Unchanged.
+    //            Debug.WriteLine($"Estado después de salvar: {context.Entry(estudiante).State}");
+    //            // Otros estados son: Added, Deleted
+    //        }
+    //        catch (DbUpdateConcurrencyException)
+    //        {
+    //            if (!context.Estudiantes.Any(e => e.Id == id))
+    //                return NotFound();
+    //            else
+    //                throw;
+    //        }
+
+    //        return RedirectToAction(nameof(Index));
+    //    }
+
+    //    return View(estudiante);
+    //}
+
     [HttpPost]
     public async Task<IActionResult> Edit(int id, Estudiante estudiante)
     {
@@ -70,25 +106,17 @@ public class EstudiantesController : Controller
 
         if (ModelState.IsValid)
         {
-            try
-            {
-                // Detached.
-                System.Diagnostics.Debug.WriteLine($"Estado antes de modificar: {context.Entry(estudiante).State}");
-                context.Update(estudiante);
-                // Modified.
-                System.Diagnostics.Debug.WriteLine($"Estado después de modificar: {context.Entry(estudiante).State}");
-                await context.SaveChangesAsync();
-                // Unchanged.
-                System.Diagnostics.Debug.WriteLine($"Estado antes de modificar: {context.Entry(estudiante).State}");
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!context.Estudiantes.Any(e => e.Id == id))
-                    return NotFound();
-                else
-                    throw;
-            }
+            Debug.WriteLine($"Estado del modelo antes de marcarla como \"Attach\": {context.Entry(estudiante).State}");
+            context.Attach(estudiante);
+            Debug.WriteLine($"Estado del modelo después de marcarla como \"Attach\": {context.Entry(estudiante).State}");
+            // Al marcar estas propiedades de forma manual como modificadas, son las únicas que serán modificadas, 
+            // de otro modo, los nuevos valores serán ignorados.
+            context.Entry(estudiante).Property(e => e.Nombre).IsModified =
+                context.Entry(estudiante).Property(e => e.Email).IsModified =
+                context.Entry(estudiante).Property(e => e.Telefono).IsModified = true;
+            Debug.WriteLine($"Estado del modelo después de marcar sus propiedades como \"IsModified\" en 'true': {context.Entry(estudiante).State}");
 
+            await context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 
@@ -170,5 +198,57 @@ public class EstudiantesController : Controller
             .ToListAsync();
 
         return View(resultado);
+    }
+
+    // El seguimiento de cambios (Change Traker).
+    public async Task<IActionResult> ChangeTrackerDemo()
+    {
+        // Cargamos un estudiante existente.
+        var estudiante = await context.Estudiantes.FirstAsync();
+        Debug.WriteLine($"Estado inicial: {context.Entry(estudiante).State}");
+
+        // Modificamos una propiedad.
+        estudiante.Nombre = "Juan Pérez (Actualizado)";
+        Debug.WriteLine($"Después del cambio: {context.Entry(estudiante).State}");
+
+        // Mostramos los valores antiguos y nuevos.
+        var entry = context.Entry(estudiante);
+        Debug.WriteLine($"Valor original: {entry.OriginalValues["Nombre"]}");
+        Debug.WriteLine($"Valor actual: {entry.CurrentValues["Nombre"]}");
+
+        // Guardar los cambios.
+        await context.SaveChangesAsync();
+        Debug.WriteLine($"Después de guardar: {context.Entry(estudiante).State}");
+
+        return Content("Revisa la ventana de salida para ver el seguimiento de cambios.");
+    }
+
+    // El seguimiento de cambios Pt. 2 (Change Traker).
+    // Ejemplo con varios estados.
+    public async Task<IActionResult> EstadosVariados()
+    {
+        // Cargamos un estudiante existente.
+        var nuevo = new Estudiante
+        {
+            Nombre = "Nuevo Estudiante",
+            Email = "nuevo@mail.com",
+            Edad = 18
+        };
+        var existente = await context.Estudiantes.FirstAsync();
+
+        context.Add(nuevo);
+        existente.Nombre = "Editado";
+        context.Remove(existente);
+
+        foreach (var entry in context.ChangeTracker.Entries<Estudiante>())
+            Debug.WriteLine($"Entidad: {entry.Entity.Nombre}, Estado: {entry.State}");
+
+        return Content("Ver estados en la ventana de salida.");
+
+        //var estudiante = new Estudiante { Id = 1, Nombre = "Carlos Actualizado" };
+        //context.Attach(estudiante);
+        //context.Entry(estudiante).State = EntityState.Modified;
+
+        //await context.SaveChangesAsync();
     }
 }

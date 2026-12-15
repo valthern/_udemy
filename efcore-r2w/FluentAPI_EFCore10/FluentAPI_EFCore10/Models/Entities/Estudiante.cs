@@ -29,6 +29,10 @@ public class Estudiante
 
     public Direccion Direccion { get; set; }
 
+    public ContactoExtra ContactoExtra { get; set; }
+
+    public Preferencias Preferencias { get; set; }
+
     public PerfilAcademico PerfilAcademico { get; set; }
 
     // Propiedad de navegación para la relación muchos a muchos con Curso
@@ -45,4 +49,19 @@ public class Direccion
     public string Calle { get; set; }
     public string Ciudad { get; set; }
     public string Pais { get; set; }
+}
+
+[Owned]
+public class ContactoExtra
+{
+    public string LinkedIn { get; set; }
+    public List<string> Habilidades { get; set; }
+    public Preferencias Preferencias { get; set; }
+}
+
+[Owned]
+public class Preferencias
+{
+    public bool RecibirEmails { get; set; }
+    public string TemaObscuro { get; set; }
 }

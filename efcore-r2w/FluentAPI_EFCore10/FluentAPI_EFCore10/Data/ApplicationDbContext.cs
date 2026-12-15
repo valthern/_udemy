@@ -85,6 +85,13 @@ public class ApplicationDbContext : DbContext
                 .IsRequired();
             });
 
+            // Mapeo a JSON: toda la clase ContactoExtra va en una sola columna
+            entity.OwnsOne(e => e.ContactoExtra, json =>
+            {
+                // Convierte el objeto en JSON
+                json.ToJson();
+            });
+
             entity.Property(e => e.FechaRegistro)
             .HasDefaultValueSql("GETDATE()");
 
