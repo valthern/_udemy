@@ -14,6 +14,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<PerfilAcademico> PerfilesAcademicos { get; set; }
     public DbSet<Clase> Clases { get; set; }
     public DbSet<Inscripcion> Inscripciones { get; set; }
+    public DbSet<ReporteInscripciones> ReporteInscripciones { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -86,11 +87,11 @@ public class ApplicationDbContext : DbContext
             });
 
             // Mapeo a JSON: toda la clase ContactoExtra va en una sola columna
-            entity.OwnsOne(e => e.ContactoExtra, json =>
-            {
-                // Convierte el objeto en JSON
-                json.ToJson();
-            });
+            //entity.OwnsOne(e => e.ContactoExtra, json =>
+            //{
+            //    // Convierte el objeto en JSON
+            //    json.ToJson();
+            //});
 
             entity.Property(e => e.FechaRegistro)
             .HasDefaultValueSql("GETDATE()");
@@ -235,6 +236,14 @@ public class ApplicationDbContext : DbContext
 
         // Llamar a la siembra de datos
         SeedData(modelBuilder);
+
+        // Mapeo de la vista SQL vw_ReporteInscripciones
+        modelBuilder.Entity<ReporteInscripciones>(entity =>
+        {
+            // Sumamente necesario
+            entity.HasNoKey();
+            entity.ToView("vw_ReporteInscripciones");
+        });
     }
 
     // Siembra de datos (Data Seeding)
@@ -249,7 +258,13 @@ public class ApplicationDbContext : DbContext
                 FechaRegistro = new DateTime(2024, 1, 15),
                 Edad = 25,
                 Telefono = "+573001112233",
-                SitioWeb = "https://juanperez.dev"
+                SitioWeb = "https://juanperez.dev",
+                //ContactoExtra = new ContactoExtra
+                //{
+                //    LinkedIn = "https://linkedin.com/in/juanperez",
+                //    Habilidades = new List<string> { "C#", "EF Core", "API REST" },
+                //    Preferencias = new Preferencias { RecibirEmails = true, TemaOscuro = "Sí" }
+                //}
             },
             new Estudiante
             {

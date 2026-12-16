@@ -29,9 +29,9 @@ public class Estudiante
 
     public Direccion Direccion { get; set; }
 
-    public ContactoExtra ContactoExtra { get; set; }
+    //public ContactoExtra ContactoExtra { get; set; }
 
-    public Preferencias Preferencias { get; set; }
+    //public Preferencias Preferencias { get; set; }
 
     public PerfilAcademico PerfilAcademico { get; set; }
 
@@ -51,17 +51,17 @@ public class Direccion
     public string Pais { get; set; }
 }
 
-[Owned]
-public class ContactoExtra
-{
-    public string LinkedIn { get; set; }
-    public List<string> Habilidades { get; set; }
-    public Preferencias Preferencias { get; set; }
-}
+//[Owned]
+//public class ContactoExtra
+//{
+//    public string LinkedIn { get; set; }
+//    public List<string> Habilidades { get; set; }
+//    public Preferencias Preferencias { get; set; }
+//}
 
-[Owned]
-public class Preferencias
-{
-    public bool RecibirEmails { get; set; }
-    public string TemaObscuro { get; set; }
-}
+//[Owned]
+//public class Preferencias
+//{
+//    public bool RecibirEmails { get; set; }
+//    public string TemaObscuro { get; set; }
+//}

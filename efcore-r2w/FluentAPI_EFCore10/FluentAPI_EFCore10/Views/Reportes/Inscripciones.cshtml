@@ -1,0 +1,28 @@
+﻿@model IEnumerable<FluentAPI_EFCore10.Models.Entities.ReporteInscripciones>
+@{
+    ViewBag.Title = "Reporte de Inscripciones";
+}
+
+<h1 class="mb-3">@ViewBag.Title</h1>
+
+<table class="table table-bordered table-striped align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Curso</th>
+            <th>Total Inscritos</th>
+            <th>Edad Promedio</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.CursoId</td>
+                <td>@item.Curso</td>
+                <td>@item.TotalInscritos</td>
+                <td>@(item.EdadPromedio.HasValue ? item.EdadPromedio : "(Sin datos)")</td>
+            </tr>
+        }
+    </tbody>
+</table>
