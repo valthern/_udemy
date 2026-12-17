@@ -15,6 +15,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Clase> Clases { get; set; }
     public DbSet<Inscripcion> Inscripciones { get; set; }
     public DbSet<ReporteInscripciones> ReporteInscripciones { get; set; }
+    public DbSet<CursoDuracion> CursosPorDuracion { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -237,12 +238,29 @@ public class ApplicationDbContext : DbContext
         // Llamar a la siembra de datos
         SeedData(modelBuilder);
 
-        // Mapeo de la vista SQL vw_ReporteInscripciones
+        // Mapeo de la Vista SQL vw_ReporteInscripciones
         modelBuilder.Entity<ReporteInscripciones>(entity =>
         {
             // Sumamente necesario
             entity.HasNoKey();
+            // nombre de la Vista
             entity.ToView("vw_ReporteInscripciones");
+        });
+
+        // Mapeo del SP SQL sp_ObtenerCursosConInscritos
+        modelBuilder.Entity<ReporteInscripciones>(entity =>
+        {
+            entity.HasNoKey();
+            // Nombre del Stored Procedure
+            entity.ToSqlQuery("sp_ObtenerCursosConInscritos");
+        });
+
+        // Mapeo del SP SQL sp_ObtenerCursosPorDuracion
+        modelBuilder.Entity<ReporteInscripciones>(entity =>
+        {
+            entity.HasNoKey();
+            // Nombre del Stored Procedure con parámetro
+            entity.ToView(null);
         });
     }
 

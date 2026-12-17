@@ -1,0 +1,35 @@
+﻿@model IEnumerable<FluentAPI_EFCore10.Models.Entities.CursoDuracion>
+@{
+    ViewBag.Title = "Cursos filtrados por duración mínima";
+}
+
+<h1 class="mb-3">@ViewBag.Title</h1>
+
+<form method="get" asp-action="CursosPorDuracion" class="mb-3">
+    <div class="input-group" style="max-width: 400px;">
+        <input type="number" name="horas" class="form-control" placeholder="Horas mínimas" />
+        <button class="btn btn-primary">Filtrar</button>
+    </div>
+</form>
+
+<table class="table table-bordered table-striped align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Curso</th>
+            <th>Duración (horas)</th>
+            <th>Total de Inscritos</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.CursoId</td>
+                <td>@item.Curso</td>
+                <td>@item.DuracionHoras</td>
+                <td>@(item.TotalInscritos ?? 0)</td>
+            </tr>
+        }
+    </tbody>
+</table>
