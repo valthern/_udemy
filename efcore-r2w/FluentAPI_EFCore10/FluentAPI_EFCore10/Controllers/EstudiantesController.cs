@@ -279,9 +279,40 @@ public class EstudiantesController : Controller
         return View(estudiante);
     }
 
-
     public IActionResult Editar(int id)
     {
         var estudiante=context.Estudiantes.Find(id);
+
+        if (estudiante is null) return NotFound();
+
+        return View(estudiante);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Editar(int id, Estudiante estudiante)
+    {
+        if (id != estudiante.Id)
+            return NotFound();
+
+        if (ModelState.IsValid)
+        {
+            // Al parecer no se necesitan colocar las comillas simples rodeando a los parámetros de tipo string,
+            // ni tampoco para los parámetros de tipo DateTime.
+            FormattableString consulta = $@"
+                EXECUTE [dbo].[sp_ActualizarEstudiante]
+                   @Id = {estudiante.Id}
+                  ,@Nombre = {estudiante.Nombre}
+                  ,@Email = {estudiante.Email}
+                  ,@Edad = {estudiante.Edad}
+                  ,@Telefono = {estudiante.Telefono}
+                ";
+
+            context.Database.ExecuteSqlInterpolated(consulta);
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(estudiante);
     }
 }
