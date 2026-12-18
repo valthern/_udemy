@@ -256,10 +256,11 @@ public class ApplicationDbContext : DbContext
         });
 
         // Mapeo del SP SQL sp_ObtenerCursosPorDuracion
-        modelBuilder.Entity<ReporteInscripciones>(entity =>
+        modelBuilder.Entity<CursoDuracion>(entity =>
         {
             entity.HasNoKey();
-            // Nombre del Stored Procedure con parámetro
+            // A pesar que se trata de un SP, se utiliza ToView() con el parámetro en 'null' para mapear el resultado,
+            // y después se llama al SP con FromSqlInterpolated() en el controlador para pasar los parámetros.
             entity.ToView(null);
         });
     }

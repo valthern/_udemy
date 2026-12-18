@@ -251,4 +251,37 @@ public class EstudiantesController : Controller
 
         //await context.SaveChangesAsync();
     }
+
+    public IActionResult Crear() => View();
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Crear(Estudiante estudiante)
+    {
+        if (ModelState.IsValid)
+        {
+            // Al aprecer no se necesitan colocar las comillas simples para los parámetros de tipo string,
+            // ni tampoco para los parámetros de tipo DateTime.
+            FormattableString consulta = $@"
+                EXECUTE [dbo].[sp_InsertarEstudiante] 
+                   @Nombre = {estudiante.Nombre}
+                  ,@Email = {estudiante.Email}
+                  ,@Edad = {estudiante.Edad}
+                  ,@Telefono = {estudiante.Telefono}
+                  ,@FechaRegistro = {DateTime.Now}
+                ";
+
+            context.Database.ExecuteSqlInterpolated(consulta);
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(estudiante);
+    }
+
+
+    public IActionResult Editar(int id)
+    {
+        var estudiante=context.Estudiantes.Find(id);
+    }
 }

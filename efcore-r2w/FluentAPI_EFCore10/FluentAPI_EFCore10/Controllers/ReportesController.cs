@@ -22,10 +22,9 @@ public class ReportesController : Controller
     public IActionResult CursosPorDuracion(int? horas)
     {
         // Se predeterminaron 30 horas.
-        int minimo = horas ?? 30;
+        int minimo = horas ?? 10;
 
         var resultados = context.CursosPorDuracion
-            
             .FromSqlInterpolated($"EXEC sp_ObtenerCursosPorDuracion @MinimoHoras = {minimo}")
             .ToList();
 
