@@ -4,13 +4,13 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Configuramos la base de datos:
+var cadConnName = "CsiTiDev";
+var cadConn = builder.Configuration.GetConnectionString(cadConnName);
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseMySql(
-        builder.Configuration.GetConnectionString("CsiTiDev"),
-        //ServerVersion.AutoDetect(builder.Configuration.GetConnectionString("CsiTiDev"))
+    options.UseMySql(cadConn,
+        //ServerVersion.AutoDetect(cadConn)
         new MySqlServerVersion(new Version(8, 4, 3))
-    )
-);
+    ));
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
